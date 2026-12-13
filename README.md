@@ -57,3 +57,22 @@ until they are moved and re-validated on purpose.
 More: [analog notes](docs/analog.md) · [digital notes](docs/digital.md) ·
 [maintaining](docs/maintainers.md) · [third-party licenses](THIRD_PARTY.md) ·
 [validation records](validation/)
+
+## Physical extraction (preview)
+
+Build the amd64 `docker/layout.Dockerfile` with BuildKit. It pins
+IIC-OSIC-TOOLS 2026.11 by digest and installs the checked GF180MCU A
+technology from Ciel alongside GF180MCU D, Sky130A and IHP SG13G2.
+This image provides KLayout macro DRC and Magic full-RC extraction via
+`sak-drc.sh` and `sak-pex.sh`. Electrical grading uses the separate
+simulator images above. No benchmark solutions or graders are included.
+
+```sh
+docker build --platform linux/amd64 -f docker/layout.Dockerfile -t circuit-bench-layout:preview .
+docker run --rm --network none -v "$PWD/tests/layout-smoke.py:/smoke.py:ro" circuit-bench-layout:preview python3 /smoke.py
+```
+
+The smoke test exercises DRC and extraction for library inverters in
+Sky130A, GF180MCU D (with a tap cell), and IHP. Variant A is tested for
+technology loading only. This is not RF electromagnetic extraction or
+foundry signoff. The preview recipe has no published GHCR digest.

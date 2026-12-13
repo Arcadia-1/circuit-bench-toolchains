@@ -30,3 +30,7 @@ Refer to each upstream project for its authoritative source and license terms:
 
 The image tags in this repository identify the exact Circuit-Bench runtime
 snapshots. They are not upstream project releases.
+
+The layout preview uses [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS)
+and the open GF180MCU technology via [Ciel](https://github.com/fossi-foundation/ciel-releases).
+Their programs, process files and libraries retain their upstream licenses.
