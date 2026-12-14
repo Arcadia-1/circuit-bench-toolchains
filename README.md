@@ -113,3 +113,33 @@ and 3 on both images. Check a deliberately open emitter with
 `npn13g2v`. Check the terminal paths through resistors only. Keep
 the raw decks and DRC reports. Full RC behavior on loaded nets still
 requires validation before promotion.
+
+### GF180D collector diagnostic
+
+In [open_pdks 18519922](https://github.com/fossi-foundation/open-pdks/tree/18519922fbe66f4bb44388c662ab9bb1daa19f53/gf180mcu/magic),
+the NPN collector uses a terminal on the deep well plane. The collector
+tap is on active and Metal1. On loaded NPNs, inspect Magic's orphaned
+node warnings alongside negative capacitances. [Magic 8.3.715](https://github.com/RTimothyEdwards/magic/blob/8.3.715/resis/ResPrint.c#L277-L405)
+can attach an orphan to an arbitrary subnode and subtract the original
+lumped capacitance there.
+
+This experiment tests whether the collector can be reached on the well
+plane. Inside an NPN marker, it represents the implicit well outside
+PWELL, bounded by the inset deep well. The deep well remains. All six
+NPN models share the terminal declaration. The script verifies the three
+source hashes and both output hashes, writing only to a new directory.
+The hashes come from the D-variant preprocessor output. Report any
+installed-file mismatch before attempting a build.
+
+```sh
+export NPN_MAGIC=/foss/pdks/gf180mcuD/libs.tech/magic
+python3 tests/test_gf180_npn.py
+python3 docker/gf180_npn.py "$NPN_MAGIC" /tmp/gf180-npn-candidate
+```
+
+Only use the generated fragments in a disposable worker image. Compare
+unloaded and loaded devices with the original under identical settings.
+Review substrate identity, terminal isolation, model selection, well
+resistance and capacitance independently. The 5 and 10 µm probes alone
+cannot qualify the other four geometries. Do not use this experimental
+mapping for grading. The default recipe is unchanged.
