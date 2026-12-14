@@ -143,3 +143,38 @@ Review substrate identity, terminal isolation, model selection, well
 resistance and capacitance independently. The 5 and 10 µm probes alone
 cannot qualify the other four geometries. Do not use this experimental
 mapping for grading. The default recipe is unchanged.
+
+#### GF180 single-device controls
+
+The [upstream proposal](https://github.com/fossi-foundation/open-pdks/pull/608)
+restored base isolation in the two square NPN test arrays. The isolated
+arrays still reported VSUBS separately from the substrate pad. Loaded
+arrays still produced substrate warnings. These are open investigations.
+
+[Generate controls](tests/gf180_cells.py) from the
+[public primitive library](https://github.com/fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pr/tree/84d7b62dc6fb5809ba8db99e76f70d49a7488981/cells/klayout/pymacros/cells/bjt)
+with KLayout 0.30.14. The generator checks Git blob IDs, maps each role to
+one Metal1 island, removes all nested labels and adds one port per role.
+It keeps the original polygons. For a geometry-only check, pass the GDS
+directory as LIBRARY.
+
+```sh
+dir=$(mktemp -d)
+python3 -B tests/gf180_cells.py --library "$LIBRARY" "$dir/probes"
+(cd "$dir/probes" && sha256sum -c "$OLDPWD/tests/gf180_cells.sha256")
+```
+
+The assigned worker runs the following in separate clean working
+directories in the original and candidate GF180D images, with the
+tests directory mounted read-only at /tests. Pass the appropriate
+variant as the only argument.
+
+```sh
+bash /tests/gf180_cells_worker.sh "$variant"
+```
+
+Inspect the six NPNs (C/B/E/S) and four PNPs (C/B/E) individually.
+Compare mode 1 and mode 3 after following each terminal through wire
+resistance. Check for a base short to S or an independent VSUBS. Keep
+the full logs including failed DRC reports and the original signed
+parasitics. This runner records diagnostics and does not certify a PDK.
