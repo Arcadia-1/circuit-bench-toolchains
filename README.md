@@ -61,8 +61,10 @@ More: [analog notes](docs/analog.md) · [digital notes](docs/digital.md) ·
 ## Physical extraction (preview)
 
 Build the amd64 `docker/layout.Dockerfile` with BuildKit. It pins
-IIC-OSIC-TOOLS 2026.11 by digest and installs the checked GF180MCU A
-technology from Ciel alongside GF180MCU D, Sky130A and IHP SG13G2.
+[IIC-OSIC-TOOLS 2026.12](https://github.com/iic-jku/IIC-OSIC-TOOLS/blob/2026.12/RELEASE_NOTES.md)
+by digest. The GF180MCU A technology comes from the same open_pdks
+snapshot (`18519922`) as the bundled GF180MCU D and Sky130A technologies.
+The image also includes IHP SG13G2.
 This image provides KLayout macro DRC and Magic full-RC extraction via
 `sak-drc.sh` and `sak-pex.sh`. Electrical grading uses the separate
 simulator images above. No benchmark solutions or graders are included.
@@ -72,7 +74,15 @@ docker build --platform linux/amd64 -f docker/layout.Dockerfile -t circuit-bench
 docker run --rm --network none -v "$PWD/tests/layout-smoke.py:/smoke.py:ro" circuit-bench-layout:preview python3 /smoke.py
 ```
 
-The smoke test exercises DRC and extraction for library inverters in
-Sky130A, GF180MCU D (with a tap cell), and IHP. Variant A is tested for
-technology loading only. This is not RF electromagnetic extraction or
-foundry signoff. The preview recipe has no published GHCR digest.
+The smoke test exercises macro DRC and full-RC extraction on all four
+technology variants. The two GF180 variants share one inverter and tap
+geometry from the D library. Each uses its own rules and extraction deck.
+
+The unmodified GF180A slotting deck references M4 on a three-metal stack
+and aborts even on an inverter. The recipe checks the source file hash
+and uses the M2 bottom plate defined by `mim_a.rb` in that variant only.
+The smoke test requires a nearby M2 slot to trigger MSLOT2.9 as well as
+the minimum width and length violations. The D rules remain unchanged.
+
+These checks cover library cells. RF electromagnetic extraction and foundry
+signoff are outside their scope. The preview has no published GHCR digest.
