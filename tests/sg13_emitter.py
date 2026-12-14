@@ -5,7 +5,6 @@ import math
 import re
 from pathlib import Path
 
-
 SIZES = {
     "npn13g2": ("we=70n", "le=0.9u"),
     "npn13g2v": ("we=0.12u", "le=1u"),
@@ -17,10 +16,17 @@ def check(net, model, mode, expect_open=False):
     """Validate a native single-emitter probe, including split RC nodes."""
     if f"m={mode} " not in net or "technology: ihp-sg13g2" not in net:
         raise ValueError("wrong extraction mode or PDK")
-    rows = [line.lower().split() for line in net.splitlines()
-            if line.strip() and not line.lstrip().startswith("*")]
-    if (not rows or rows[0][:2] != [".subckt", "probe"]
-            or sorted(rows[0][2:]) != ["b", "c", "e", "s"] or rows[-1] != [".ends"]):
+    rows = [
+        line.lower().split()
+        for line in net.splitlines()
+        if line.strip() and not line.lstrip().startswith("*")
+    ]
+    if (
+        not rows
+        or rows[0][:2] != [".subckt", "probe"]
+        or sorted(rows[0][2:]) != ["b", "c", "e", "s"]
+        or rows[-1] != [".ends"]
+    ):
         raise ValueError("expected a four-pin probe")
     links = {}
     devices = []
@@ -55,7 +61,9 @@ def check(net, model, mode, expect_open=False):
         reached = network(node) & set("cbes")
         expected = set() if pin == "e" and expect_open else {pin}
         if reached != expected:
-            raise ValueError(f"{pin} on {node} reaches {sorted(reached)}, expected {sorted(expected)}")
+            raise ValueError(
+                f"{pin} on {node} reaches {sorted(reached)}, expected {sorted(expected)}"
+            )
     return " ".join(devices[0])
 
 

@@ -2,10 +2,10 @@
 
 import hashlib
 import os
-from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docker"))
 from gf180_npn import (
@@ -20,6 +20,38 @@ from gf180_npn import (
     patch_extract,
     prepare,
 )
+
+
+class TestSelectors(unittest.TestCase):
+    """Exercise the patch scope even on a host without installed technology."""
+
+    def test_collectors_only(self):
+        rows = [
+            f" device msubcircuit {model} npn *ndiff dnwell space/w error a1>1.0"
+            for model in sorted(MODELS)
+        ]
+        other = " device msubcircuit pnp_control pnp *pdiff dnwell space/w error a1>1.0"
+        src = "\n".join([other, *rows])
+        result = patch_extract(src).splitlines()
+        self.assertEqual(len(result), 7)
+        self.assertEqual(result[0], other)
+        self.assertEqual(result[1:], [s.replace("dnwell", "nwell") for s in rows])
+        for bad in (src + "\n" + rows[0], src.replace(rows[-1], ""), "\n".join(result)):
+            with self.assertRaises(ValueError):
+                patch_extract(bad)
+
+    def test_require_npn_marker_mapping(self):
+        src = """ calma PWELL 204 0
+ calma DNWELL 12 0
+ calma BJTDRC 127 5
+ calma BJTDEF 118 5
+ layer nbase NWELL,NWELLTXT
+ and BJTDEF,BJTDRC
+"""
+        self.assertIn(WELL, patch_cifin(src))
+        for bad in (src.replace("118 5", "118 0"), src + src, patch_cifin(src)):
+            with self.assertRaises(ValueError):
+                patch_cifin(bad)
 
 
 @unittest.skipUnless(
