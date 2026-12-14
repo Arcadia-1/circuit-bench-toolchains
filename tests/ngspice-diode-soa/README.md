@@ -14,6 +14,13 @@ after the original tarball checksum check. The generated Dockerfile SHA-256
 is `9b0fc756a7b72b6ee8b83315b1aa91a06c4bfb81941135a2fd3a91d5ced1d933`.
 The standard recipe, publication workflow and image pins remain unchanged.
 
+## Results
+
+The [seven-case report](report.md) includes a standalone reproducer and
+observed DC results. The [signed diff](upstream.patch) includes source
+context for review. It makes the same change as the build recipe patch.
+The two patches are alternatives. Apply only one.
+
 ## Offline check
 
 From the repository root, run `python3 -B tests/ngspice-diode-soa/test_probe.py`
