@@ -125,7 +125,7 @@ two disposable images. No production tag or PDK changes.
 
 Use the local amd64 Docker builder with the same previously built
 emitter overlay for both variants. The build needs access to Ubuntu
-packages and the two public, checksum-pinned source archives. Keep
+packages and the public, checksum-pinned source archives. Keep
 the build log and both extension hashes.
 
 ```sh
@@ -150,6 +150,29 @@ warnings. A port that hides an orphan warning can still leave all taps
 on one node. Check substrate warnings separately. The candidate only
 addresses cross-plane lookup after a miss on the initial device tile.
 Traversal of a recorded terminal is a separate condition to verify.
+
+### SG13G2 emitter window experiment
+
+In the [first comparison](https://github.com/RTimothyEdwards/magic/issues/610#issuecomment-7698856984),
+the two collector cases each acquired four distinct taps. Both emitter
+cases still reported four missing terminals. Each of those cases also
+reported four unvisited terminal tiles. The substrate warnings remained.
+
+The [window variant](https://github.com/Arcadia-1/magic/commit/b8372fb5f9cfb941c73635a06f0645480720d16c)
+tests whether a non-contact emitter window should be registered on the
+directly connected conductor that covers it. This only applies after
+the original search missed the first asymmetric terminal. The variant
+requires one other connected plane, a single enclosing conductive tile,
+and positive sheet resistance on that tile. The breakpoint remains
+inside the overlap between the device and the window.
+
+Use the same base and build command above with `v=window`. Retain the
+existing `candidate` build as the comparison. Run the same six layouts
+and add a negative control that removes just the vias to one emitter.
+The disconnected emitter must stay isolated in both extraction modes.
+Check every other bus tap and both MOS endpoints. Report device counts,
+resistance paths, signed capacitances, and substrate messages separately.
+This optional experiment does not change the default image.
 
 ### GF180D collector diagnostic
 
