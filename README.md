@@ -174,6 +174,30 @@ Check every other bus tap and both MOS endpoints. Report device counts,
 resistance paths, signed capacitances, and substrate messages separately.
 This optional experiment does not change the default image.
 
+### Magic devices with tied terminals
+
+The [window experiment](https://github.com/RTimothyEdwards/magic/issues/610#issuecomment-7699498224)
+separated four emitter taps and preserved a deliberately open emitter
+on the loaded probes. On a net shared by two terminals of one device,
+the terminal list can also schedule that device for layout preparation
+twice. Replacing the owner on the initial tile leaves other tiles
+associated with the first record.
+
+The optional [once variant](https://github.com/Arcadia-1/magic/commit/5c7e47fca2e9c87ef7e3621fbb80b8b5a4f0b08f)
+retains the window change and indexes successful device lookups by
+identity within each net. Each terminal remains available for connection
+fixup. Different devices at the same location retain separate records.
+The [offline test](tests/magic-device-once/) exercises the registration
+loop without running layout extraction.
+
+Use the same Docker command with `v=once` and retain the previous
+`window` image for comparison. Check the original independent taps,
+the open control, diode-connected devices and emitters sharing a net
+with their substrate. Count distinct warning locations as well as lines.
+Confirm device identities, terminal connectivity, resistor paths and
+signed capacitances separately. This change does not implement substrate
+contact handling or qualify a new production image.
+
 ### GF180D collector diagnostic
 
 In [open_pdks 18519922](https://github.com/fossi-foundation/open-pdks/tree/18519922fbe66f4bb44388c662ab9bb1daa19f53/gf180mcu/magic),
