@@ -1,0 +1,14 @@
+--- a/src/spicelib/devices/dio/diosoachk.c
++++ b/src/spicelib/devices/dio/diosoachk.c
+@@ -72,4 +72,7 @@
+-            pd = fabs(*(ckt->CKTstate0 + here->DIOcurrent) *
+-                      *(ckt->CKTstate0 + here->DIOvoltage) +
+-                      *(ckt->CKTstate0 + here->DIOcurrent) *
+-                      *(ckt->CKTstate0 + here->DIOcurrent) / here->DIOtConductance);
++            /* A diode without series resistance has zero conductance
++             * in DIOsetup.  Only the junction dissipates power then. */
++            pd = *(ckt->CKTstate0 + here->DIOcurrent) *
++                 *(ckt->CKTstate0 + here->DIOvoltage);
++            if (here->DIOtConductance != 0.0)
++                pd += id * id / here->DIOtConductance;
++            pd = fabs(pd);
