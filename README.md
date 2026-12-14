@@ -86,3 +86,30 @@ the minimum width and length violations. The D rules remain unchanged.
 
 These checks cover library cells. RF electromagnetic extraction and foundry
 signoff are outside their scope. The preview has no published GHCR digest.
+
+### SG13G2 emitter diagnostic
+
+The optional [worker overlay](docker/layout-sg13g2.Dockerfile) adds one
+Magic connectivity rule for the ordinary `npn13G2`. The [IHP LVS
+deck](https://github.com/iic-jku/IHP-Open-PDK/blob/141fa84d3efdc1e6e65236e1896f7f1b0ed2bc02/ihp-sg13g2/libs.tech/klayout/tech/lvs/rule_decks/bjt_connections.lvs#L33-L42)
+connects the emitter window directly to Metal1. Magic recognizes this
+window as `gec` but leaves it isolated. The patch checks the technology,
+import and extraction file hashes before adding the overlap rule. It
+does not add contacts to the layout or change the L/V device definitions.
+
+Use an existing local amd64 December layout image and a distinct candidate
+tag on the worker. Keep the original image until the comparisons pass.
+
+```sh
+docker build --network none --platform linux/amd64 --build-arg LAYOUT_BASE=circuit-bench-layout:preview \
+  -t circuit-bench-layout:sg13-emitter-test - < docker/layout-sg13g2.Dockerfile
+python3 tests/test_sg13_emitter.py
+python3 tests/sg13_emitter.py probe.pex.spice npn13g2 3
+```
+
+For a single-device `probe` with C, B, E and S labels, compare modes 1
+and 3 on both images. Check a deliberately open emitter with
+`--expect-open` and the native L/V variants with `npn13g2l` and
+`npn13g2v`. Check the terminal paths through resistors only. Keep
+the raw decks and DRC reports. Full RC behavior on loaded nets still
+requires validation before promotion.
