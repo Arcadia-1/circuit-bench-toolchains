@@ -35,6 +35,10 @@ def check(net, model, mode, expect_open=False):
         if kind == "x":
             devices.append(row)
             continue
+        # Magic can mark a capacitor on an isolated landing in the
+        # deliberately open probe. Keep both nodes and check its value.
+        if expect_open and kind == "c" and row[4:] == [";", "**floating"]:
+            row = row[:4]
         if kind not in ("r", "c") or len(row) != 4:
             raise ValueError(f"unexpected record {row}")
         _, a, b, value = row
