@@ -114,6 +114,43 @@ and 3 on both images. Check a deliberately open emitter with
 the raw decks and DRC reports. Full RC behavior on loaded nets still
 requires validation before promotion.
 
+### Magic terminal lookup comparison
+
+[Magic #610](https://github.com/RTimothyEdwards/magic/issues/610) includes
+a six-layout reproducer for distributed SG13G2 emitter and collector
+buses. The [diagnostic recipe](docker/layout-magic-taps.Dockerfile)
+rebuilds both the 8.3.715 control and the [candidate](https://github.com/Arcadia-1/magic/commit/20b9a90b50eda476b4d28ff9d3a1107cae5abb4f)
+with the same compiler settings. It replaces only the Tcl extension in
+two disposable images. No production tag or PDK changes.
+
+Use the local amd64 Docker builder with the same previously built
+emitter overlay for both variants. The build needs access to Ubuntu
+packages and the two public, checksum-pinned source archives. Keep
+the build log and both extension hashes.
+
+```sh
+set -eu
+base=circuit-bench-layout:sg13-emitter-test
+docker image inspect "$base" --format '{{.Id}}'
+for v in control candidate; do
+  tag="circuit-bench-layout:magic-taps-$v"
+  docker build --platform linux/amd64 --progress plain --pull=false \
+    --build-arg LAYOUT_BASE="$base" --build-arg VARIANT="$v" \
+    -t "$tag" - < docker/layout-magic-taps.Dockerfile
+  docker run --rm --pull never --network none --entrypoint sha256sum \
+    "$tag" /foss/tools/magic/lib/magic/tcl/tclmagic.so
+done
+```
+
+On the worker run the same layouts and extraction commands in both
+images offline. First reproduce the two clean MOS controls and the
+internal-net failures with the rebuilt control. Then compare each HBT
+tap, both MOS endpoints, orphan links, signed capacitances and terminal
+warnings. A port that hides an orphan warning can still leave all taps
+on one node. Check substrate warnings separately. The candidate only
+addresses cross-plane lookup after a miss on the initial device tile.
+Traversal of a recorded terminal is a separate condition to verify.
+
 ### GF180D collector diagnostic
 
 In [open_pdks 18519922](https://github.com/fossi-foundation/open-pdks/tree/18519922fbe66f4bb44388c662ab9bb1daa19f53/gf180mcu/magic),
