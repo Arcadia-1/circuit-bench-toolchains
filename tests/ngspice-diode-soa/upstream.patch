@@ -1,0 +1,40 @@
+From: Zhishuai Zhang <arcadia16zzs@gmail.com>
+Subject: [PATCH] diode: avoid division by zero in the SOA power check
+
+DIOsetup uses zero conductance for a diode without series resistance.
+Adding I^2 / G unconditionally produces a spurious infinite power
+warning even at a reverse current of a few picoamps.
+
+Keep the signed junction power and add the series loss only for
+nonzero conductance. Take the absolute value after summing both terms.
+
+Signed-off-by: Zhishuai Zhang <arcadia16zzs@gmail.com>
+---
+ src/spicelib/devices/dio/diosoachk.c | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/spicelib/devices/dio/diosoachk.c b/src/spicelib/devices/dio/diosoachk.c
+index f77ecc7e4a55..f58b3c640ddb 100644
+--- a/src/spicelib/devices/dio/diosoachk.c
++++ b/src/spicelib/devices/dio/diosoachk.c
+@@ -65,12 +65,15 @@ DIOsoaCheck(CKTcircuit *ckt, GENmodel *inModel)
+                     soa_printf(ckt, (GENinstance*) here,
+                                "Id=%.4g A at Vd=%.4g V has exceeded Id_max=%.4g A\n",
+                                id, vd, model->DIOid_max);
+                     warns_id++;
+                 }
+
+
+-            pd = fabs(*(ckt->CKTstate0 + here->DIOcurrent) *
+-                      *(ckt->CKTstate0 + here->DIOvoltage) +
+-                      *(ckt->CKTstate0 + here->DIOcurrent) *
+-                      *(ckt->CKTstate0 + here->DIOcurrent) / here->DIOtConductance);
++            /* A diode without series resistance has zero conductance
++             * in DIOsetup.  Only the junction dissipates power then. */
++            pd = *(ckt->CKTstate0 + here->DIOcurrent) *
++                 *(ckt->CKTstate0 + here->DIOvoltage);
++            if (here->DIOtConductance != 0.0)
++                pd += id * id / here->DIOtConductance;
++            pd = fabs(pd);
+
+base-commit: bd7445c52490fe178b8390a454d7d10a06b68a88
