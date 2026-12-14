@@ -198,6 +198,20 @@ Confirm device identities, terminal connectivity, resistor paths and
 signed capacitances separately. This change does not implement substrate
 contact handling or qualify a new production image.
 
+The experimental [base-window variant](https://github.com/Arcadia-1/magic/commit/758e26b45f0f81c77a72ccf043a1688415b9e815)
+builds on `once`. A base can reach a metal conductor through a contact
+window on another plane. The patch places the gate breakpoint on the
+conductor when the connection and terminal role are unambiguous.
+The [offline tests](tests/magic-base-window/) exercise the callbacks
+with synthetic tiles. Physical validation is pending.
+
+Use the command above with `v=base-window`. Compare against `once` on
+independent, tied and deliberately open base routes. Trace paths from
+each base and collector to its intended load, excluding artificial
+shorts. Record orphaned nodes, substrate warnings and negative
+capacitances even if terminal connectivity improves. Keep this
+comparison separate from the stock image.
+
 ### GF180D collector diagnostic
 
 In [open_pdks 18519922](https://github.com/fossi-foundation/open-pdks/tree/18519922fbe66f4bb44388c662ab9bb1daa19f53/gf180mcu/magic),
