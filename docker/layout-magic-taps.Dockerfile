@@ -9,9 +9,10 @@ ADD --checksum=sha256:0cbec0726a2c119b8e092fcd95481d04769543e6b84528f499f44e693c
 ADD --checksum=sha256:b9a23edf5ccfb2f1dc1f2253c2c1da02819afb080d8965abbe179b4aec3fa003 https://codeload.github.com/Arcadia-1/magic/tar.gz/20b9a90b50eda476b4d28ff9d3a1107cae5abb4f /candidate.tgz
 ADD --checksum=sha256:aefa19253c1d076e1d1a836f7cbea1af7487f02e1c0501a4206b8fb827ed26fd https://codeload.github.com/Arcadia-1/magic/tar.gz/b8372fb5f9cfb941c73635a06f0645480720d16c /window.tgz
 ADD --checksum=sha256:a7db9bdd6ea6df0e29f4f07c989511104095995173e81379dc29a0dfffd026fa https://codeload.github.com/Arcadia-1/magic/tar.gz/5c7e47fca2e9c87ef7e3621fbb80b8b5a4f0b08f /once.tgz
+ADD --checksum=sha256:c04df3fabda5cdcf4e0552063a78116abe7cfa7273b14ed9976d03bf54aae3e0 https://codeload.github.com/Arcadia-1/magic/tar.gz/758e26b45f0f81c77a72ccf043a1688415b9e815 /base-window.tgz
 WORKDIR /src
 ARG VARIANT
-RUN set -eu; case "$VARIANT" in control|candidate|window|once) ;; *) exit 2 ;; esac; \
+RUN set -eu; case "$VARIANT" in control|candidate|window|once|base-window) ;; *) exit 2 ;; esac; \
     tar xzf "/$VARIANT.tgz" --strip-components=1; \
     grep -Fx '8.3.715' VERSION; \
     sha256sum "/$VARIANT.tgz" resis/ResMain.c resis/ResUtils.c resis/ResBasic.c resis/resis.h; \
