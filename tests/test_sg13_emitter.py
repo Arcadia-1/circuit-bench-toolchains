@@ -26,6 +26,26 @@ class TestEmitter(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(DECK, "npn13g2", 3, True)
 
+    def test_magic_floating_annotation_on_open_pad(self):
+        for mode in (1, 3):
+            net = DECK.replace("m=3", f"m={mode}").replace(
+                "R1 n e 1.1", "C1 n s 0.2f ; **FLOATING"
+            )
+            check(net, "npn13g2", mode, expect_open=True)
+            for bad in (
+                "-0.2f ; **FLOATING",
+                "0.2f ; other",
+                "0.2f ; **FLOATING extra",
+            ):
+                with self.assertRaises(ValueError):
+                    check(net.replace("0.2f ; **FLOATING", bad), "npn13g2", mode, True)
+            with self.assertRaises(ValueError):
+                check(net.replace(".ends", "R2 n e 1.1\n.ends"), "npn13g2", mode, True)
+            with self.assertRaises(ValueError):
+                check(net.replace("C1", "R1"), "npn13g2", mode, True)
+            with self.assertRaises(ValueError):
+                check(net.replace(".ends", "R2 n e 1.1\n.ends"), "npn13g2", mode)
+
     def test_variant_geometry(self):
         for model, width in (("npn13g2v", "0.12u"), ("npn13g2l", "70n")):
             for mode in (1, 3):
