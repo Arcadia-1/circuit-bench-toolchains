@@ -1,6 +1,10 @@
 # Digital images: notes
 
-- `orfs-verilator-coverage`: upstream ORFS `26Q3-273-g9768f0f54` (complete
+- `orfs-verilator-coverage:1.1.0`: layered on `1.0.0`, adding Icarus Verilog
+  (`iverilog`/`vvp`), Z3, SymbiYosys (`sby`), `cocotb 1.9.2`, `pyuvm 5.0.0`,
+  `cocotb-coverage 1.2.0`, and `pytest` for open-source RTL simulation, formal
+  SVA, and Python UVM verification.
+- `orfs-verilator-coverage:1.0.0`: upstream ORFS `26Q3-273-g9768f0f54` (complete
   flow and platform trees, OpenROAD, Yosys, KLayout) plus Verilator 5.050.
   Built and validated on a fixed amd64 host, because the upstream image's
   Kepler LEC binary does not run on every hosted-runner CPU. Smoke tests:

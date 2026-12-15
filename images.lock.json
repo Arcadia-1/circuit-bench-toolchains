@@ -15,6 +15,25 @@
       }
     },
     {
+      "name": "orfs-verilator-coverage",
+      "image": "ghcr.io/arcadia-1/circuit-bench-orfs-verilator-coverage:1.1.0",
+      "digest": "sha256:c5e9d34fa5864f780f7c2966e17a4c63b5705545a7f90afda1e6ce89be52ab03",
+      "components": {
+        "base": "ghcr.io/arcadia-1/circuit-bench-orfs-verilator-coverage:1.0.0",
+        "orfs": "26Q3-273-g9768f0f54",
+        "openroad": "26Q3-1080-gab6fd26351",
+        "yosys": "0.68+post",
+        "klayout": "0.30.7",
+        "verilator": "5.050",
+        "iverilog": "11.0",
+        "z3": "4.8.12",
+        "sby_commit": "b21f778333efc1e7c33fe22b56d43f87e4f759d4",
+        "cocotb": "1.9.2",
+        "pyuvm": "5.0.0",
+        "cocotb_coverage": "1.2.0"
+      }
+    },
+    {
       "name": "openroad-asap7",
       "image": "ghcr.io/arcadia-1/circuit-bench-openroad-asap7:1.0.0",
       "digest": "sha256:82463d5abf9dc0c8f4f402f78f544ba193a4ecea62b0397a5b193388062d3f92",
