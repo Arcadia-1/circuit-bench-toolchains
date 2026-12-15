@@ -1,0 +1,123 @@
+name: Publish ORFS Verilator & Open-UVM image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Immutable semantic version to publish, for example 1.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-orfs-verilator-coverage-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v4
+
+      - name: Validate version
+        id: version
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "version must be a semantic version such as 1.1.0" >&2
+            exit 1
+          fi
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Reject an existing release tag
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          IMAGE="ghcr.io/arcadia-1/circuit-bench-orfs-verilator-coverage:${VERSION}"
+          if docker buildx imagetools inspect "$IMAGE" >/dev/null 2>&1; then
+            echo "refusing to overwrite an existing immutable release: $IMAGE" >&2
+            exit 1
+          fi
+
+      - name: Build and publish orfs-verilator-coverage
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/orfs-verilator-coverage-verif.Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/arcadia-1/circuit-bench-orfs-verilator-coverage:${{ steps.version.outputs.value }}
+          build-args: |
+            IMAGE_VERSION=${{ steps.version.outputs.value }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Smoke-test published image (Verilator, Icarus, Yosys/SBY/Z3, pyuvm/cocotb)
+        shell: bash
+        env:
+          IMAGE: ghcr.io/arcadia-1/circuit-bench-orfs-verilator-coverage:${{ steps.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE"
+          docker run --rm "$IMAGE" bash -lc '
+            set -euo pipefail
+            mkdir -p /tmp/smoke && cd /tmp/smoke
+            cat > counter.sv <<EOF
+            module counter(input logic clk, input logic rst_n, output logic [3:0] q);
+              always_ff @(posedge clk or negedge rst_n)
+                if (!rst_n) q <= 4'\''d0;
+                else q <= q + 4'\''d1;
+            endmodule
+            EOF
+            verilator --lint-only --sv -Wno-fatal counter.sv
+            iverilog -g2012 -t null counter.sv
+            yosys -q -p "read_verilog -sv -formal counter.sv"
+            z3 --version
+            sby --version
+            python3 -c "import cocotb, pyuvm, cocotb_coverage, pytest; assert cocotb.__version__ == '\''2.1.0'\''; print('\''PYUVM_OK'\'', pyuvm.__version__)"
+          '
+
+      - name: Record published manifest digest
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          jq -n --arg version "$VERSION" --arg digest "$DIGEST" \
+            '{version: $version, image: ("ghcr.io/arcadia-1/circuit-bench-orfs-verilator-coverage:" + $version), digest: $digest}' \
+            > published-digests.json
+          {
+            echo "## Published orfs-verilator-coverage"
+            echo
+            echo "- \`ghcr.io/arcadia-1/circuit-bench-orfs-verilator-coverage:${VERSION}@${DIGEST}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload digest record
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-orfs-digests-${{ steps.version.outputs.value }}
+          path: published-digests.json
+          if-no-files-found: error
