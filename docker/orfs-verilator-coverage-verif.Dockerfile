@@ -23,9 +23,9 @@ RUN apt-get update \
         z3 \
     && rm -rf /var/lib/apt/lists/* \
     && pip3 install --no-cache-dir \
-        cocotb==2.1.0 \
+        cocotb==1.9.2 \
         pyuvm==5.0.0 \
-        cocotb-coverage==2.0 \
+        cocotb-coverage==1.2.0 \
         pytest
 
 RUN git init /tmp/sby \

@@ -96,7 +96,7 @@ jobs:
             yosys -q -p "read_verilog -sv -formal counter.sv"
             z3 --version
             sby --version
-            python3 -c "import cocotb, pyuvm, cocotb_coverage, pytest; assert cocotb.__version__ == '\''2.1.0'\''; print('\''PYUVM_OK'\'', pyuvm.__version__)"
+            python3 -c "import cocotb, pyuvm, cocotb_coverage, pytest; assert cocotb.__version__ == '\''1.9.2'\''; print('\''PYUVM_OK'\'', pyuvm.__version__)"
           '
 
       - name: Record published manifest digest
