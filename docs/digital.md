@@ -1,5 +1,9 @@
 # Digital images: notes
 
+- `orfs-verilator-coverage:1.2.0`: layered on `1.0.0` with an isolated Python 3.12
+  venv (`/opt/verif-venv` on `PATH`, preserving system `libpython3.10.so` for
+  OpenROAD), adding Icarus Verilog (`iverilog`/`vvp`), Z3, SymbiYosys (`sby`),
+  `cocotb 2.1.0`, `pyuvm 5.0.0`, `cocotb-coverage 2.0`, and `pytest`.
 - `orfs-verilator-coverage:1.1.0`: layered on `1.0.0`, adding Icarus Verilog
   (`iverilog`/`vvp`), Z3, SymbiYosys (`sby`), `cocotb 1.9.2`, `pyuvm 5.0.0`,
   `cocotb-coverage 1.2.0`, and `pytest` for open-source RTL simulation, formal
